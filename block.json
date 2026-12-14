@@ -1,4 +1,5 @@
 {
+	"apiVersion": 3,
 	"name": "progress-bars/progress-bar-block",
 	"title": "Progress Bar",
 	"category": "widgets",
