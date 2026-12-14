@@ -109,9 +109,34 @@ class Progress_Bar_Helper
                 true
             );
 
-            wp_localize_script('progress-bars-blocks-controls-util', 'EssentialBlocksLocalize', array(
+            /**
+             * `ProgressBarsLocalize`, not `EssentialBlocksLocalize`.
+             *
+             * `wp_localize_script()` emits a plain global `var`. Every plugin in
+             * the Essential Blocks family emitted the same name, so the last one
+             * printed replaced everyone else's data, and the bundles read it at
+             * render time: a sibling without `responsiveBreakpoints` printing
+             * last broke this block's editor media queries, and with Essential
+             * Blocks core active this object replaced core's.
+             *
+             * The build maps the bundle's free `EssentialBlocksLocalize` /
+             * `eb_conditional_localize` references onto these names via
+             * `config/localize.js` (see `config/modules.webpack.config.js`).
+             * Keep the two in sync.
+             */
+            wp_localize_script('progress-bars-blocks-controls-util', 'ProgressBarsLocalize', array(
                 'eb_wp_version' => (float) get_bloginfo('version'),
                 'rest_rootURL' => get_rest_url(),
+                // supportPanel builds image paths off this.
+                'eb_plugins_url' => PROGRESS_BARS_BLOCKS_ADMIN_URL,
+                'ajax_url' => admin_url('admin-ajax.php'),
+                // typography-control-v2 disables Google fonts only on "false".
+                'googleFont' => 'true',
+                'fontAwesome' => 'false',
+                // ebConditionalRegisterBlockType() destructures `all_blocks`, and
+                // supportPanel indexes `all_blocks_default` without a guard.
+                'all_blocks' => (object) array(),
+                'all_blocks_default' => (object) array(),
                 /**
                  * The editor's StyleComponent builds its responsive media queries from
                  * EssentialBlocksLocalize.responsiveBreakpoints. Without this key it
@@ -124,11 +149,11 @@ class Progress_Bar_Helper
             ));
 
             if ($pagenow == 'post-new.php' || $pagenow == 'post.php') {
-                wp_localize_script('progress-bars-blocks-controls-util', 'eb_conditional_localize', array(
+                wp_localize_script('progress-bars-blocks-controls-util', 'ProgressBarsConditionalLocalize', array(
                     'editor_type' => 'edit-post'
                 ));
             } else if ($pagenow == 'site-editor.php' || $pagenow == 'themes.php') {
-                wp_localize_script('progress-bars-blocks-controls-util', 'eb_conditional_localize', array(
+                wp_localize_script('progress-bars-blocks-controls-util', 'ProgressBarsConditionalLocalize', array(
                     'editor_type' => 'edit-site'
                 ));
             }
